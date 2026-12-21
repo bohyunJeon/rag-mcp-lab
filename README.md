@@ -26,9 +26,11 @@ uv run pytest tests/test_lab01_chunking.py -v   # 통과하면 labs/01_chunking/
 | 06 | `mcp_server.py` — `search_policy`, `query_erp` | `tests/test_lab06_mcp.py` |
 | 07 | (구현 없음) 완성된 에이전트 루프를 읽고 실험 | — |
 
-**막혔을 때**: 완성본은 `solutions` 브랜치에 있습니다. 바로 보지 말고, 테스트 실패 메시지 → docstring 힌트 → 그래도 막히면 한 함수만 보세요.
+**이 저장소의 main은 빈칸을 직접 채운 학습 기록입니다.** 커밋 하나가 랩 하나입니다. 처음부터 직접 풀어 보려면 빈칸 버전(첫 커밋)에서 시작하세요.
 ```bash
-git diff main solutions -- src/raglab/chunking.py
+git switch -c my-practice $(git rev-list --max-parents=0 HEAD)   # 빈칸 버전으로 새 브랜치
+git log --oneline                                                # 랩별 커밋 확인 (main)
+git show <커밋> -- src/raglab/chunking.py                         # 막히면 해당 랩 커밋만 보기
 ```
 
 **랩을 마치면** 배운 것을 3줄로 적어 두세요. 그대로 기술위키 초안이 됩니다.
