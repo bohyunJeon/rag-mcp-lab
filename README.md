@@ -99,3 +99,7 @@ API 키가 없으면 임베딩은 해시 임베딩으로, 라우터는 규칙 �
 - 규정 간 관계(조항 → 승인권자 → 금액 구간)를 지식그래프로 모델링해 Graph RAG 실험
 - 생성 품질 평가(LLM-as-judge, RAGAS)
 - MCP 서버를 streamable-http로 원격 배포하고 인증 붙이기
+
+## 학습 노트
+랩별로 측정한 결과와 트러블슈팅을 한 편으로 정리했습니다.
+- [RAG·MCP를 직접 구현하며 측정한 것들 — 청킹부터 Agent 루프까지](https://app.notion.com/p/RAG-MCP-Agent-43d893f142f48105aaabc1c739079cb1)
