@@ -1,0 +1,15 @@
+{"question": "거래처 접대할 때 한 번에 최대 얼마까지 쓸 수 있어?", "doc": "expense_policy", "section": "한도", "keyword": "50만 원을 넘을 수"}
+{"question": "접대비 영수증은 얼마부터 꼭 챙겨야 해?", "doc": "expense_policy", "section": "증빙", "keyword": "3만 원을 넘으면"}
+{"question": "부산 출장 가면 호텔비 얼마까지 돼?", "doc": "expense_policy", "section": "숙박비", "keyword": "15만 원"}
+{"question": "당일치기 출장도 일비 나와?", "doc": "expense_policy", "section": "일비", "keyword": "당일 출장"}
+{"question": "외부 강의 들으면 회사에서 1년에 얼마나 지원해줘?", "doc": "expense_policy", "section": "교육훈련비", "keyword": "200만 원"}
+{"question": "지난달 쓴 비용 정산 마감이 언제야?", "doc": "expense_policy", "section": "정산 기한", "keyword": "다음 달 5일"}
+{"question": "500만 원짜리 전표는 누가 결재해?", "doc": "voucher_guide", "section": "승인권자", "keyword": "본부장"}
+{"question": "팀장님 휴가 중이면 결재 누가 대신해?", "doc": "voucher_guide", "section": "대결", "keyword": "차상위자"}
+{"question": "모니터 150만 원에 샀는데 어떤 계정으로 처리해?", "doc": "voucher_guide", "section": "소모품비와 비품", "keyword": "비품"}
+{"question": "노션 구독료는 무슨 계정과목이야?", "doc": "voucher_guide", "section": "지급수수료", "keyword": "구독료"}
+{"question": "회사 카드로 주말에 결제해도 돼?", "doc": "corporate_card", "section": "제한 시간", "keyword": "주말"}
+{"question": "법카로 골프 쳐도 돼?", "doc": "corporate_card", "section": "제한 업종", "keyword": "골프장"}
+{"question": "법인카드 잃어버리면 어떻게 해?", "doc": "corporate_card", "section": "분실", "keyword": "분실"}
+{"question": "실수로 법카로 개인 물건 샀어", "doc": "corporate_card", "section": "개인 사용", "keyword": "개인 용도"}
+{"question": "결제 금액을 쪼개서 여러 번 긁어도 돼?", "doc": "corporate_card", "section": "분할 결제", "keyword": "나누어"}
