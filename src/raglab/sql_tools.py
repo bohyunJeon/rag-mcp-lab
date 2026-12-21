@@ -28,6 +28,7 @@ class Intent:
     description: str
     sql: str
     params: tuple[Param, ...] = field(default_factory=tuple)
+    note: str = ""  # 집계 기준 등 결과와 함께 LLM에게 알려야 할 업무 규칙
 
 
 DEPTS = ("영업팀", "개발팀", "재무팀", "인사팀")
@@ -35,6 +36,7 @@ ACCOUNTS = ("접대비", "여비교통비", "소모품비", "지급수수료", "
 STATUSES = ("DRAFT", "PENDING", "APPROVED", "REJECTED", "CLOSED")
 YEAR = Param("year", int, "연도 (예: 2026)")
 MONTH = Param("month", int, "월 1~12")
+APPROVED_ONLY = "승인(APPROVED)·마감(CLOSED) 전표만 집계했으며 작성중·승인대기·반려 전표는 제외된 금액입니다."
 
 INTENTS: dict[str, Intent] = {
     i.name: i
@@ -49,6 +51,7 @@ INTENTS: dict[str, Intent] = {
                  AND v.status IN ('APPROVED','CLOSED')
                GROUP BY a.name ORDER BY total DESC""",
             (YEAR, MONTH),
+            note=APPROVED_ONLY,
         ),
         Intent(
             "dept_expense_total",
@@ -64,6 +67,7 @@ INTENTS: dict[str, Intent] = {
                 YEAR,
                 Param("account", str, "계정과목명", required=False, choices=ACCOUNTS),
             ),
+            note=APPROVED_ONLY,
         ),
         Intent(
             "top_vendors",
@@ -74,6 +78,7 @@ INTENTS: dict[str, Intent] = {
                  AND v.status IN ('APPROVED','CLOSED')
                GROUP BY ve.name ORDER BY total DESC LIMIT :limit""",
             (YEAR, Param("limit", int, "개수 (기본 5)", required=False)),
+            note=APPROVED_ONLY,
         ),
         Intent(
             "vouchers_by_status",
@@ -90,7 +95,7 @@ INTENTS: dict[str, Intent] = {
         ),
         Intent(
             "budget_vs_actual",
-            "부서의 연간 예산 대비 실적(집행률)",
+            "부서의 연간 예산 대비 실적(집행률). 승인·마감 전표만 집계하며 승인대기는 제외",
             """SELECT d.name AS dept, b.amount AS budget,
                       COALESCE(SUM(v.amount), 0) AS actual,
                       ROUND(100.0 * COALESCE(SUM(v.amount), 0) / b.amount, 1) AS rate_pct
@@ -101,6 +106,7 @@ INTENTS: dict[str, Intent] = {
                WHERE d.name = :dept AND b.year = :year
                GROUP BY d.name, b.amount""",
             (Param("dept", str, "부서명", choices=DEPTS), YEAR),
+            note=APPROVED_ONLY,
         ),
     ]
 }

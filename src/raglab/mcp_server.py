@@ -63,7 +63,10 @@ def query_erp(intent: str, params: dict[str, Any]) -> str:
     예: intent="budget_vs_actual", params={"dept": "개발팀", "year": 2026}"""
     try:
         rows = run_intent(intent, params)
-        return json.dumps({"intent": intent, "rows": rows}, ensure_ascii=False)
+        result = {"intent": intent, "rows": rows}
+        if INTENTS[intent].note:                     # 집계 기준을 결과에 함께 → LLM이 반드시 읽는다
+            result["note"] = INTENTS[intent].note
+        return json.dumps(result, ensure_ascii=False)
     except InvalidParams as e:
         return json.dumps({"error": str(e)}, ensure_ascii=False)   # 예외 대신 이유를 돌려줌 → 자기교정
 
