@@ -47,5 +47,27 @@ def evaluate(retriever: HybridRetriever, cases: list[Case], k: int = 3, mode: st
     반환: {"recall@k": float, "mrr": float, "k": k, "n": 전체 수, "misses": [못 찾은 질문들]}
     질문: Recall@3이 같아도 MRR이 다르면 무엇이 다른 걸까요?
     """
-    # TODO(Lab 05)
-    raise NotImplementedError
+    found, rr_sum, misses = 0, 0.0, []
+    
+    for case in cases:
+        hits = retriever.search(case.question, k=k, mode=mode)
+        rank = None
+        for i, (chunk, _) in enumerate(hits, start=1):   # 1위부터 차례로
+            if is_relevant(chunk, case):
+                rank = i                                   # 처음 정답 순위 (2번: 첫 번째만)
+                break
+        if rank is None:
+            misses.append(case.question)                   # 못 찾음
+        else:
+            found += 1
+            rr_sum += 1 / rank                             # 1/순위 누적
+    
+    n = len(cases)
+
+    return {
+        "recall@k": found / n if n else 0.0,
+        "mrr": rr_sum / n if n else 0.0,
+        "k": k,
+        "n": n,
+        "misses": misses,
+    }
