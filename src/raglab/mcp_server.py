@@ -39,12 +39,15 @@ def _retriever() -> HybridRetriever:
 def search_policy(query: str, k: int = 3) -> str:
     """회사 재무 규정(경비 지출, 전표 처리, 법인카드)에서 질문과 관련된 조항을 찾습니다.
     한도·기준·절차·승인권자처럼 '규정'을 묻는 질문에 사용하세요."""
-    # TODO(Lab 06-1)
-    # - k를 1~10 사이로 제한한다 (LLM이 k=10000을 보내면?)
-    # - _retriever().search(query, k=k) 결과를
-    #   [{"doc", "section", "text", "score"(소수 4자리)}] 리스트로 만들어 JSON 문자열로 돌려준다
-    #   (json.dumps(..., ensure_ascii=False))
-    raise NotImplementedError
+    k = max(1, min(k, 10))                     # 1~10으로 줄이기 (에러 방식이면: if not 1 <= k <= 10: return json.dumps({"error": "k는 1~10"}, ensure_ascii=False))
+    hits = _retriever().search(query, k=k)
+    return json.dumps(
+        [
+            {"doc": c.meta["doc"], "section": c.meta["section"], "text": c.text, "score": round(s, 4)}
+            for c, s in hits
+        ],
+        ensure_ascii=False,
+    )
 
 
 @mcp.tool()
@@ -58,11 +61,11 @@ def query_erp(intent: str, params: dict[str, Any]) -> str:
     """ERP 데이터(전표·예산·거래처)를 미리 정의된 인텐트로 조회합니다. SQL을 직접 받지 않습니다.
     사용 가능한 intent와 params는 list_erp_intents로 확인하세요.
     예: intent="budget_vs_actual", params={"dept": "개발팀", "year": 2026}"""
-    # TODO(Lab 06-2)
-    # - run_intent(intent, params) 결과를 {"intent": ..., "rows": [...]} JSON 문자열로 돌려준다
-    # - InvalidParams가 나면 예외를 던지지 말고 {"error": "이유"} JSON을 돌려준다
-    #   질문: 왜 예외보다 에러 내용을 돌려주는 게 에이전트에 좋을까요?
-    raise NotImplementedError
+    try:
+        rows = run_intent(intent, params)
+        return json.dumps({"intent": intent, "rows": rows}, ensure_ascii=False)
+    except InvalidParams as e:
+        return json.dumps({"error": str(e)}, ensure_ascii=False)   # 예외 대신 이유를 돌려줌 → 자기교정
 
 
 @mcp.resource("policy://{name}")
