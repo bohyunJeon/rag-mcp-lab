@@ -39,8 +39,15 @@ def build_messages(question: str, chunks: list[Chunk]) -> list[dict[str, str]]:
       문서명은 chunk.meta["doc"]
     질문: 번호를 붙이는 이유는? 문서명은 왜 넣을까요?
     """
-    # TODO(Lab 03)
-    raise NotImplementedError
+    
+    blocks = [f"[{i}] ({c.meta['doc']}) {c.text}" for i, c in enumerate(chunks, start=1)]   # 1번: 번호 붙이기
+    context = "\n\n".join(blocks)                  # 청크 사이에만 빈 줄 (0개면 "" → 2번 자동 처리)
+    user = f"<context>\n{context}\n</context>\n\n질문: {question}"
+    
+    return [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": user},
+    ]
 
 
 def answer(question: str, retriever: HybridRetriever, k: int = 3, mode: str = "hybrid") -> Answer:
