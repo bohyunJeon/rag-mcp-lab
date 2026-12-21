@@ -36,8 +36,14 @@ class VectorStore:
         - 정규화된 벡터끼리는 내적 = 코사인 유사도. 행렬 곱 한 번으로 전체 점수를 구할 수 있다
         힌트: np.argsort(-scores)[:k]
         """
-        # TODO(Lab 02-1)
-        raise NotImplementedError
+        if not self.chunks:                        # 1. 저장된 게 없으면 빈 리스트
+            return []
+        
+        q = self.embedder.embed([query])[0]        # 2-1. 질문 → 벡터
+        scores = self.matrix @ q                   # 2-2. 청크 30개와 한 번에 내적 (이중 for문과 같음)
+        top = np.argsort(-scores)[:k]              # 3. 점수 높은 순 번호, 앞에서 k개
+        
+        return [(self.chunks[i], float(scores[i])) for i in top]
 
     # 저장/불러오기: 매번 임베딩 API를 부르지 않도록
     def save(self, directory: Path) -> None:

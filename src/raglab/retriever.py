@@ -47,8 +47,24 @@ class BM25:
         - 문서길이: self.lens[i], 평균길이: self.avg
         질문: k1과 b는 각각 무엇을 조절할까요?
         """
-        # TODO(Lab 02-2)
-        raise NotImplementedError
+
+        q_terms = tokenize(query)                      # "접대비 한도" → ["접대비", "한도", ...]
+        results = []
+
+        for i, doc in enumerate(self.chunks):          # 모든 청크 반복 (i = 번호)
+            score = 0.0
+            for t in q_terms:                          # 질문 단어마다
+                tf = self.docs[i].get(t, 0)            # 이 청크에 몇 번 나왔나 (없으면 0)
+                if tf == 0:
+                    continue                           # 2번: 없으면 건너뜀
+                norm = 1 - self.b + self.b * self.lens[i] / self.avg   # 길이 보정 (b)
+                score += self.idf[t] * tf * (self.k1 + 1) / (tf + self.k1 * norm)
+            if score > 0:                              # 3번: 0점은 제외
+                results.append((doc, score))
+
+        results.sort(key=lambda x: x[1], reverse=True) # 점수 높은 순
+
+        return results[:k]
 
 
 def rrf(result_lists: list[list[tuple[Chunk, float]]], k: int = 3, c: int = 60) -> list[tuple[Chunk, float]]:
@@ -59,8 +75,17 @@ def rrf(result_lists: list[list[tuple[Chunk, float]]], k: int = 3, c: int = 60) 
     - 합산 점수 상위 k개를 (청크, 합산 점수)로 돌려준다
     질문: 벡터 점수(0~1)와 BM25 점수(0~수십)를 그냥 더하면 왜 안 될까요?
     """
-    # TODO(Lab 02-3)
-    raise NotImplementedError
+    scores: dict[str, float] = {}                 # id → 누적 점수   (Map<String, Double>)
+    by_id: dict[str, Chunk] = {}                  # id → 청크 객체    (Map<String, Chunk>)
+    
+    for results in result_lists:                  # 벡터 결과, BM25 결과 차례로
+        for rank, (chunk, _) in enumerate(results):   # rank = 0, 1, 2... (원래 점수는 버림)
+            scores[chunk.id] = scores.get(chunk.id, 0.0) + 1 / (c + rank + 1)   # 2번: 누적
+            by_id[chunk.id] = chunk
+
+    top = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:k]          # 3번: 상위 k개
+    
+    return [(by_id[cid], s) for cid, s in top]
 
 
 class HybridRetriever:
