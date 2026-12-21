@@ -124,8 +124,29 @@ def validate(intent: Intent, params: dict[str, Any]) -> dict[str, Any]:
     - intent.params에 없는 키는 결과에 넣지 않는다
     질문: SQL은 이미 :name 바인딩을 쓰는데 왜 여기서 또 검사할까요?
     """
-    # TODO(Lab 04)
-    raise NotImplementedError
+
+    clean: dict[str, Any] = {}
+    
+    for p in intent.params:                                  # 2번: 정의 기준 (화이트리스트)
+        v = params.get(p.name, DEFAULTS.get(p.name))         # 기본값 채우기
+        if v is None or v == "":                             # 빈 값 체크
+            if p.required:
+                raise InvalidParams(f"{p.name}: 필수값이 없습니다 ({p.description})")
+            clean[p.name] = None
+            continue
+        try:
+            v = p.type(v)                                    # 타입 변환
+        except (TypeError, ValueError):
+            raise InvalidParams(f"{p.name}: {p.type.__name__} 타입이어야 합니다 (받은 값: {v!r})")
+        if p.choices and v not in p.choices:                 # 허용값
+            raise InvalidParams(f"{p.name}: {list(p.choices)} 중 하나여야 합니다 (받은 값: {v!r})")
+        if p.name == "month" and not 1 <= v <= 12:           # 범위
+            raise InvalidParams("month: 1~12여야 합니다")
+        if p.name == "limit" and not 1 <= v <= 50:
+            raise InvalidParams("limit: 1~50이어야 합니다")
+        clean[p.name] = v
+
+    return clean
 
 
 def run_intent(name: str, params: dict[str, Any], con: sqlite3.Connection | None = None) -> list[dict[str, Any]]:
